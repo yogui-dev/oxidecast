@@ -31,12 +31,14 @@ pub enum CaptureTarget {
     Monitor(usize),
 }
 
-/// Cuadro capturado: textura D3D11 lista para composición zero-copy.
+/// Cuadro capturado: textura D3D11 (zero-copy) + bytes RGBA (para codificación).
 #[derive(Clone)]
 pub struct CaptureFrame {
     pub texture: ID3D11Texture2D,
     pub width: u32,
     pub height: u32,
+    /// Bytes RGBA sin padding (CPU readback). Poblado por el capturador.
+    pub rgba: Vec<u8>,
 }
 
 /// Errores de captura.
@@ -116,10 +118,23 @@ impl GraphicsCaptureApiHandler for Handler {
         }
 
         let texture = frame.as_raw_texture().clone();
+        let width = frame.width();
+        let height = frame.height();
+
+        // Readback a CPU (RGBA) para codificación/pipeline.
+        let rgba = match frame.buffer() {
+            Ok(buf) => {
+                let mut tmp = Vec::new();
+                buf.as_nopadding_buffer(&mut tmp).to_vec()
+            }
+            Err(_) => Vec::new(),
+        };
+
         let cf = CaptureFrame {
             texture,
-            width: frame.width(),
-            height: frame.height(),
+            width,
+            height,
+            rgba,
         };
         // Si el receptor se fue, ignoramos el error (sesión terminando).
         let _ = self.tx.send(cf);
@@ -128,6 +143,38 @@ impl GraphicsCaptureApiHandler for Handler {
 
     fn on_closed(&mut self) -> Result<(), Self::Error> {
         Ok(())
+    }
+}
+
+/// Adaptador de captura WGC que implementa `CapturePort`.
+#[derive(Default, Clone, Copy)]
+pub struct WgcCaptureAdapter;
+
+/// Sesión de captura WGC (implementa `CaptureSession`).
+pub struct WgcCaptureSession {
+    handle: CaptureHandle,
+    rx: std::sync::mpsc::Receiver<CaptureFrame>,
+}
+
+impl crate::ports::CaptureSession for WgcCaptureSession {
+    fn try_recv_frame(&mut self) -> Option<CaptureFrame> {
+        self.rx.try_recv().ok()
+    }
+
+    fn stop(&mut self) {
+        self.handle.stop();
+        self.handle.join();
+    }
+}
+
+impl crate::ports::CapturePort for WgcCaptureAdapter {
+    type Session = WgcCaptureSession;
+    type Error = CaptureError;
+
+    fn start(&self, target: CaptureTarget) -> Result<Self::Session, Self::Error> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let handle = start(target, tx)?;
+        Ok(WgcCaptureSession { handle, rx })
     }
 }
 

@@ -1,0 +1,12 @@
+[package]
+name = "oxidecast-domain"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Solo std por ahora; los tipos de error usan std::error::Error.
+thiserror = "1"
+
+[lib]
+name = "oxidecast_domain"
+path = "src/lib.rs"

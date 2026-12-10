@@ -11,9 +11,13 @@
 //! - `thermal`: temperatura y throttling (Fase 3).
 
 pub mod capture;
+pub mod ffmpeg_sidecar;
+pub mod ports;
 pub mod power;
 pub mod render;
 
-pub use capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, start as start_capture};
+pub use capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, WgcCaptureAdapter, WgcCaptureSession, start as start_capture};
+pub use ffmpeg_sidecar::{FfmpegConfig, FfmpegStreamer};
+pub use ports::{CapturePort, CaptureSession, EncoderPort, RenderPort, RtmpPort};
 pub use power::{PowerError, PowerStatus, get_power_status};
 pub use render::{RenderTargetConfig, WgpuCompositor};
