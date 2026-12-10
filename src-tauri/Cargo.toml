@@ -9,6 +9,9 @@ edition = "2021"
 name = "oxidecast_lib"
 crate-type = ["rlib"]
 
+[workspace]
+members = [".", "crates/platform"]
+
 [build-dependencies]
 tauri-build = { version = "2.0.0", features = [] }
 
@@ -17,3 +20,5 @@ tauri = { version = "2.0.0", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.38", features = ["full"] }
+# Capa de FFI aislada (estilo Midulive): única crate con unsafe.
+platform = { package = "oxidecast-platform", path = "crates/platform" }

@@ -1,6 +1,13 @@
+// Todo el código unsafe (FFI con el SO) vive en el crate `platform`; aquí se prohíbe.
+#![forbid(unsafe_code)]
+
 use tauri::Manager;
 
 pub mod engine;
+
+/// Re-export del crate `platform` (único lugar con unsafe). Resto del código accede
+/// a las APIs del SO únicamente a través de este módulo.
+pub use ::platform as platform;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
