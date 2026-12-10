@@ -10,6 +10,8 @@
 //! - `audio`: WASAPI / cpal (Fase 1).
 //! - `thermal`: temperatura y throttling (Fase 3).
 
+pub mod capture;
 pub mod power;
 
+pub use capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, start as start_capture};
 pub use power::{PowerError, PowerStatus, get_power_status};

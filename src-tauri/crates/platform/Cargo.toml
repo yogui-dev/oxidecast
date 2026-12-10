@@ -9,7 +9,13 @@ publish = false
 # features que se usan, para mantener el tiempo de compilación y el tamaño bajos.
 windows = { version = "0.62", features = [
     "Win32_System_Power",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
 ] }
+
+# Captura de pantalla/ventana vía Windows Graphics Capture (WGC). Usada por
+# platform::capture (Fase 1.1). Se añade aquí para aislar el FFI.
+windows-capture = "2.0"
 
 [lib]
 name = "oxidecast_platform"

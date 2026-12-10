@@ -1,3 +1,4 @@
+use oxidecast_lib::platform::capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, start as start_capture};
 use oxidecast_lib::platform::power::{PowerError, PowerStatus, get_power_status};
 
 #[test]
@@ -11,8 +12,35 @@ fn platform_power_status_is_accessible_from_core() {
 }
 
 #[test]
-fn platform_forbids_unsafe_in_core() {
-    // Si este archivo compila con #![forbid(unsafe_code)] en lib.rs, el patrón está vigente.
-    // La aserción es trivial; el valor real es la compilación.
+fn platform_capture_types_are_accessible() {
+    // Verifica que la API de captura WGC está expuesta y compila desde el core.
+    let _target = CaptureTarget::PrimaryMonitor;
+    let _ = std::mem::size_of::<CaptureFrame>();
+    let _ = std::mem::size_of::<CaptureHandle>();
+    let _ = CaptureError::TargetNotFound;
     assert!(true);
+}
+
+#[test]
+#[ignore = "requiere display y ventana visible; ejecutar con --ignored"]
+fn platform_capture_primary_monitor_produces_frames() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let mut handle = start_capture(CaptureTarget::PrimaryMonitor, tx)
+        .expect("debe iniciar la captura del monitor primario");
+
+    // Esperar hasta 3 segundos por al menos un frame.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+    let mut got_frame = false;
+    while std::time::Instant::now() < deadline {
+        if let Ok(frame) = rx.try_recv() {
+            assert!(frame.width > 0 && frame.height > 0);
+            got_frame = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+
+    handle.stop();
+    handle.join();
+    assert!(got_frame, "debe haber llegado al menos un frame del monitor primario");
 }
