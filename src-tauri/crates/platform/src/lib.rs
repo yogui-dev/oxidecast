@@ -12,6 +12,8 @@
 
 pub mod capture;
 pub mod power;
+pub mod render;
 
 pub use capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, start as start_capture};
 pub use power::{PowerError, PowerStatus, get_power_status};
+pub use render::{RenderTargetConfig, WgpuCompositor};

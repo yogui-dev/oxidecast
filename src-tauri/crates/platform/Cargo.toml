@@ -17,6 +17,13 @@ windows = { version = "0.62", features = [
 # platform::capture (Fase 1.1). Se añade aquí para aislar el FFI.
 windows-capture = "2.0"
 
+# Motor gráfico multi-backend (DX12 en Windows). Usado por platform::render
+# (Fase 1.2). Interop con texturas D3D11 del capturador se añade después.
+wgpu = "31"
+
+# Runtime async para bloquear las llamadas async de wgpu dentro de una API sync.
+tokio = { version = "1", features = ["rt", "rt-multi-thread"] }
+
 [lib]
 name = "oxidecast_platform"
 crate-type = ["rlib"]

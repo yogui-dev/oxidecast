@@ -1,5 +1,6 @@
 use oxidecast_lib::platform::capture::{CaptureError, CaptureFrame, CaptureHandle, CaptureTarget, start as start_capture};
 use oxidecast_lib::platform::power::{PowerError, PowerStatus, get_power_status};
+use oxidecast_lib::platform::render::{RenderTargetConfig, WgpuCompositor};
 
 #[test]
 fn platform_power_status_is_accessible_from_core() {
@@ -9,6 +10,15 @@ fn platform_power_status_is_accessible_from_core() {
     if let Some(p) = status.battery_percent {
         assert!(p <= 100);
     }
+}
+
+#[test]
+fn platform_render_types_are_accessible() {
+    let cfg = RenderTargetConfig::default();
+    assert_eq!(cfg.width, 1920);
+    // Crear el compositor real (requiere GPU).
+    let comp = WgpuCompositor::new(cfg).expect("debe crear compositor wgpu");
+    let _ = comp;
 }
 
 #[test]
