@@ -39,3 +39,28 @@
 ## Próximo paso
 
 Fase 0, tarea 0.2 (crate `platform` ya creado con `power`). Siguiente: añadir `platform::capture` (WGC) en Fase 1.1.
+
+---
+
+## Actualización 2026-12-10 — Progreso Fase 1 (transmitir de verdad)
+
+| Módulo | Archivo(s) | Estado | Evidencia |
+|---|---|---|---|
+| `platform::capture` | `crates/platform/src/capture.rs` | **done (parcial)** | WGC real con `windows-capture 2.0`; textura D3D11 zero-copy + bytes RGBA; test real (frame del monitor primario). |
+| `platform::render` | `crates/platform/src/render.rs` | **partial** | wgpu DX12, render target 1920×1080, clear pass; test de dispositivo GPU en verde. Interop zero-copy pendiente. |
+| `platform::ffmpeg_sidecar` | `crates/platform/src/ffmpeg_sidecar.rs` | **done (parcial)** | H.264 (libx264/h264_nvenc) + FLV/RTMP vía FFmpeg sidecar; adaptador de `EncoderPort`/`RtmpPort`. |
+| `platform::ports` | `crates/platform/src/ports.rs` | **done** | Traits `CapturePort`, `CaptureSession`, `RenderPort`, `EncoderPort`, `RtmpPort` (SOLID/DIP). |
+| `engine::streaming` | `src/engine/streaming/mod.rs` | **done (parcial)** | Caso de uso `stream_to_url` orquesta captura→FFmpeg; test end-to-end validado (2 s → archivo FLV > 1 KB). |
+| `platform_tests` | `tests/platform_tests.rs` | **done** | 4 tests verdes (power, capture types, render types, render device). |
+
+### Arquitectura
+- `#![forbid(unsafe_code)]` en core; todo FFI aislado en `platform`.
+- Puertos en `platform::ports`; adaptadores los implementan; caso de uso depende solo de traits.
+- NVENC nativo diferido a favor de FFmpeg sidecar (sustituible vía OCP).
+
+### Pendientes (mañana)
+1. Interop zero-copy WGC→wgpu (importar ID3D11Texture2D en wgpu).
+2. Multistream (≥2 destinos RTMP) + grabación MP4 simultánea.
+3. Stall detection + reconexión por destino.
+4. Medir CPU/RAM/GPU vs baseline.
+5. (Opcional) Extraer puertos a crate `domain` para Clean Architecture completa.
